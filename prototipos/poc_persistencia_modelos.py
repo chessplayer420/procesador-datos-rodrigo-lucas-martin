@@ -60,11 +60,7 @@ def crear_datos_y_modelo():
         "metricas": metricas,
     }
 
-<<<<<<< HEAD
-    return modelo, metadatos
-=======
     return modelo, metadatos, X_test, y_test
->>>>>>> feature/109-investigacion-persistencia-modelos
 
 
 def prueba_pickle(modelo, metadatos, X_test, ruta: str | Path):
@@ -142,17 +138,9 @@ def prueba_seguridad_pickle(ruta: str | Path):
 
 
 if __name__ == "__main__":
-<<<<<<< HEAD
-    modelo, metadatos = crear_datos_y_modelo()
-    os.makedirs("prototipos", exist_ok=True)
-    
-    prueba_pickle(modelo, metadatos)
-    prueba_json(modelo, metadatos)
-=======
     modelo, metadatos, X_test, _ = crear_datos_y_modelo()
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
         prueba_pickle(modelo, metadatos, X_test, tmp_path / "modelo_prueba.pkl")
         prueba_json(modelo, metadatos, X_test, tmp_path / "modelo_prueba.json")
         prueba_seguridad_pickle(tmp_path / "payload_seguridad.pkl")
->>>>>>> feature/109-investigacion-persistencia-modelos
