@@ -63,6 +63,17 @@ def crear_datos_y_modelo():
     return modelo, metadatos, X_test, y_test
 
 
+def comprobar_predicciones(modelo_original, modelo_cargado, X_entrada: pd.DataFrame, etiqueta: str):
+    """Comprueba que el modelo cargado produce las mismas predicciones que el original."""
+    pred_original = modelo_original.predict(X_entrada)
+    pred_cargado = modelo_cargado.predict(X_entrada)
+
+    print(f"[{etiqueta}] Predicciones original: {pred_original}")
+    print(f"[{etiqueta}] Predicciones cargado : {pred_cargado}")
+    assert np.allclose(pred_original, pred_cargado, rtol=1e-9, atol=1e-9)
+    print(f"[{etiqueta}] Las predicciones coinciden con el modelo original.")
+
+
 def prueba_pickle(modelo, metadatos, X_test, ruta: str | Path):
     print("--- PRUEBA CON PICKLE ---")
     contenido_completo = {
@@ -84,8 +95,8 @@ def prueba_pickle(modelo, metadatos, X_test, ruta: str | Path):
     print(f"Fórmula recuperada: {datos_cargados['metadatos']['formula']}")
     print(f"Métricas recuperadas: {datos_cargados['metadatos']['metricas']}")
     print(f"Coeficientes recuperados: {modelo_recuperado.coef_}")
-    assert np.allclose(modelo.predict(X_test), modelo_recuperado.predict(X_test))
-    print("Predicciones coincidentes con el modelo original.\n")
+    comprobar_predicciones(modelo, modelo_recuperado, X_test, "PICKLE")
+    print()
 
 
 def prueba_json(modelo, metadatos, X_test, ruta: str | Path):
@@ -117,8 +128,8 @@ def prueba_json(modelo, metadatos, X_test, ruta: str | Path):
     print(f"Fórmula recuperada: {datos_cargados['formula']}")
     print(f"Métricas recuperadas: {datos_cargados['metricas']}")
     print(f"Coeficientes reconstruidos: {modelo_reconstruido.coef_}")
-    assert np.allclose(modelo.predict(X_test), modelo_reconstruido.predict(X_test))
-    print("Predicciones coincidentes con el modelo original.\n")
+    comprobar_predicciones(modelo, modelo_reconstruido, X_test, "JSON")
+    print()
 
 
 class ObjetoConReduceInofensivo:
@@ -139,8 +150,24 @@ def prueba_seguridad_pickle(ruta: str | Path):
 
 if __name__ == "__main__":
     modelo, metadatos, X_test, _ = crear_datos_y_modelo()
+    X_nuevos = pd.DataFrame({
+        "superficie": [85.0, 140.0],
+        "habitaciones": [3, 4],
+    })
+
     with tempfile.TemporaryDirectory() as tmpdir:
         tmp_path = Path(tmpdir)
         prueba_pickle(modelo, metadatos, X_test, tmp_path / "modelo_prueba.pkl")
         prueba_json(modelo, metadatos, X_test, tmp_path / "modelo_prueba.json")
+
+        with open(tmp_path / "modelo_prueba.pkl", "rb") as f:
+            modelo_pkl = pickle.load(f)["modelo"]
+        with open(tmp_path / "modelo_prueba.json", "r", encoding="utf-8") as f:
+            datos_json = json.load(f)
+        modelo_json = LinearRegression()
+        modelo_json.coef_ = np.array(datos_json["coeficientes"], dtype=float)
+        modelo_json.intercept_ = float(datos_json["intercepto"])
+
+        comprobar_predicciones(modelo, modelo_pkl, X_nuevos, "PICKLE - NUEVOS DATOS")
+        comprobar_predicciones(modelo, modelo_json, X_nuevos, "JSON - NUEVOS DATOS")
         prueba_seguridad_pickle(tmp_path / "payload_seguridad.pkl")
