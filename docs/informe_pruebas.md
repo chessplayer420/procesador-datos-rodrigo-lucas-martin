@@ -18,16 +18,16 @@
 | **CP-01** | Carga de dataset válido en formato CSV y visualización fluida | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-02** | Carga de dataset válido en formato Excel | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-03** | Carga de dataset válido desde base de datos SQLite | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-04** | Intento de carga de un archivo CSV vacío | `Rodrigo` | `2026-11-29` | `Correcto ` |
+| **CP-04** | Intento de carga de un archivo CSV vacío | `Martín` | `2026-11-30` | `Correcto ` |
 | **CP-05** | Selección válida de columnas de entrada y salida | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-06** | Error al seleccionar una columna no numérica | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-07** | Separación válida en entrenamiento y test con valores por defecto | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-08** | Separación con valores límite válidos en el porcentaje de test (1 y 99) | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-09** | Separación con valores límite no válidos en el porcentaje de test (0 y 100) | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-10** | Preprocesado de valores inexistentes: eliminación de filas | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-11** | Preprocesado de valores inexistentes: rellenar con la media | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-12** | Preprocesado de valores inexistentes: rellenar con la mediana | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-13** | Preprocesado de valores inexistentes: rellenar con valor constante | `Rodrigo` | `2026-11-29` | `Correcto ` |
+| **CP-10** | Preprocesado de valores inexistentes: eliminación de filas | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-11** | Preprocesado de valores inexistentes: rellenar con la media | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-12** | Preprocesado de valores inexistentes: rellenar con la mediana | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-13** | Preprocesado de valores inexistentes: rellenar con valor constante | `Martín` | `2026-11-30` | `Correcto ` |
 | **CP-14** | Creación y evaluación de un modelo de regresión lineal simple | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-15** | Creación y evaluación de un modelo de regresión lineal múltiple | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-16** | Escritura de descripción multilínea y reinicio al crear un nuevo modelo | `Rodrigo` | `2026-11-29` | `Correcto ` |
@@ -36,10 +36,10 @@
 | **CP-19** | Carga de un modelo guardado desde disco | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-20** | Modificación de la descripción en un modelo cargado y persistencia | `Rodrigo` | `2026-11-29` | `Correcto ` |
 | **CP-21** | Intento de carga de un archivo de modelo JSON corrupto o incompleto | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-22** | Predicción válida con un modelo recién creado (punto y coma decimal) | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-23** | Predicción con un modelo cargado desde disco y valor límite cero | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-24** | Predicción con valores no válidos (campo vacío y texto no numérico) | `Rodrigo` | `2026-11-29` | `Correcto ` |
-| **CP-25** | Distribución de la ventana y redimensionamiento en resolución 1366 × 768 | `Rodrigo` | `2026-11-29` | `Correcto ` |
+| **CP-22** | Predicción válida con un modelo recién creado (punto y coma decimal) | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-23** | Predicción con un modelo cargado desde disco y valor límite cero | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-24** | Predicción con valores no válidos (campo vacío y texto no numérico) | `Martín` | `2026-11-30` | `Correcto ` |
+| **CP-25** | Distribución de la ventana y redimensionamiento en resolución 1366 × 768 | `Martín` | `2026-11-29` | `Correcto ` |
 | **CP-26** | Flujo completo de extremo a extremo | `Rodrigo` | `2026-11-29` | `Correcto ` |
 
 
