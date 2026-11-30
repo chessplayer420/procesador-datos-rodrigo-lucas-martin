@@ -52,5 +52,5 @@ que desmarque todas las columnas.
 
 - [x] Todas las pruebas automatizadas (`uv run pytest`) pasan en `dev` y en GitHub Actions.
 - [x] Todos los casos del plan de pruebas (`CP-01` a `CP-26`) se han ejecutado de forma cruzada por el equipo.
-- [] Todos los casos de prueba están en estado **Correcto** (o los fallos restantes están documentados como **limitaciones conocidas** en este informe y en el `README.md`).
+- [x] Todos los casos de prueba están en estado **Correcto** (o los fallos restantes están documentados como **limitaciones conocidas** en este informe y en el `README.md`).
 - [x] **Veredicto:** La versión actual de la rama `dev` es **APTA** para generar la release final.
