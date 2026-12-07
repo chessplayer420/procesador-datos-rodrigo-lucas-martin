@@ -316,8 +316,9 @@ class VentanaCargaDatos(QMainWindow):
         super().__init__()
         self.setWindowTitle("Sistema Integrado de Análisis y Regresión Lineal")
         # Dimensiones optimizadas para pantallas de 1366 x 768 px (Historia #37)
-        self.resize(1100, 700)
-        self.setMinimumSize(860, 560)
+        geo = QApplication.primaryScreen().availableGeometry()
+        self.resize(min(1100, geo.width() - 20), min(700, geo.height() - 40))
+        self.setMinimumSize(min(860, geo.width()), min(560, geo.height()))
         self.setStyleSheet(ESTILO_MODERNO)
 
         # Estado global
@@ -604,7 +605,7 @@ class VentanaCargaDatos(QMainWindow):
         self.tabla_metricas.horizontalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.tabla_metricas.verticalHeader().setSectionResizeMode(QHeaderView.Stretch)
         self.tabla_metricas.setEditTriggers(QAbstractItemView.NoEditTriggers)
-        self.tabla_metricas.setFixedHeight(90)
+        self.tabla_metricas.setFixedHeight(110)
         layout_mod.addWidget(self.tabla_metricas)
 
         self.lbl_descripcion_modelo = QLabel("Descripción (opcional):")
@@ -620,9 +621,9 @@ class VentanaCargaDatos(QMainWindow):
         self.input_descripcion_modelo.textChanged.connect(self.al_cambiar_descripcion_modelo)
         layout_mod.addWidget(self.input_descripcion_modelo)
 
-        self.canvas_modelo = FigureCanvas(Figure(figsize=(7, 4)))
-        self.canvas_modelo.setMinimumHeight(340)
-        layout_mod.addWidget(self.canvas_modelo)
+        self.canvas_modelo = FigureCanvas(Figure(figsize=(7, 3.4), layout="constrained"))
+        self.canvas_modelo.setFixedSize(700, 340)
+        layout_mod.addWidget(self.canvas_modelo, alignment=Qt.AlignHCenter)
 
         self.group_modelo.setLayout(layout_mod)
         layout_principal.addWidget(self.group_modelo)
