@@ -56,7 +56,7 @@ uv run pytest
 
 ## Procedimiento de release
 
-Pasos para publicar una versión en GitHub. Se redactó con la release `v1.0.0`.
+Pasos para publicar una versión en GitHub. Se redactó con la release `v0.1.0`.
 
 **Versionado (SemVer `MAJOR.MINOR.PATCH`):** mientras la aplicación esté en desarrollo usamos `0.x`. Sube `MINOR` (0.1.0 → 0.2.0) al añadir funcionalidades y `PATCH` (0.1.0 → 0.1.1) al corregir errores. `1.0.0` significa que la aplicación está completa.
 

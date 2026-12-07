@@ -18,7 +18,14 @@ class ConjuntoVacioError(ValueError):
 def parsear_valor_constante(valor: Any) -> float:
     """Convierte el valor constante (número o texto, admite coma decimal) a float.
 
-    Lanza ValueError si no es un número finito válido.
+    Parámetros:
+        valor (Any): Número o texto a convertir.
+
+    Devuelve:
+        float: Valor numérico finito.
+
+    Lanza:
+        ValueError: Si el valor es None, un booleano, no es un número o no es finito.
     """
     if valor is None:
         raise ValueError("Debe proporcionar un valor constante válido.")
@@ -35,7 +42,19 @@ def parsear_valor_constante(valor: Any) -> float:
 
 
 def hay_valores_inexistentes(df_train: pd.DataFrame, df_test: pd.DataFrame, columnas: list) -> bool:
-    """True si queda algún valor inexistente en las columnas indicadas de train o de test."""
+    """Indica si queda algún valor inexistente en las columnas indicadas de train o de test.
+
+    Parámetros:
+        df_train (pd.DataFrame): Conjunto de entrenamiento.
+        df_test (pd.DataFrame): Conjunto de test.
+        columnas (list): Columnas a comprobar.
+
+    Devuelve:
+        bool: True si hay algún valor inexistente en train o en test.
+
+    Lanza:
+        KeyError: Si alguna columna no existe en los DataFrames.
+    """
     return bool(df_train[columnas].isna().any().any() or df_test[columnas].isna().any().any())
 
 
@@ -44,7 +63,20 @@ def detectar_valores_inexistentes(
     df_test: pd.DataFrame, 
     columnas: list
 ) -> Dict[str, Dict[str, int]]:
-    """Cuenta cuántos valores nulos hay por columna en train y test."""
+    """Cuenta cuántos valores inexistentes hay por columna en train y test.
+
+    Parámetros:
+        df_train (pd.DataFrame): Conjunto de entrenamiento.
+        df_test (pd.DataFrame): Conjunto de test.
+        columnas (list): Columnas a comprobar.
+
+    Devuelve:
+        Dict[str, Dict[str, int]]: Diccionario con las claves "entrenamiento" y
+            "test", cada una con el número de valores nulos por columna.
+
+    Lanza:
+        KeyError: Si alguna columna no existe en los DataFrames.
+    """
     nulos_train = df_train[columnas].isna().sum().to_dict()
     nulos_test = df_test[columnas].isna().sum().to_dict()
     
@@ -61,15 +93,32 @@ def tratar_valores_inexistentes(
     estrategia: str,
     valor_constante: Any = None
 ) -> Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
-    """Aplica la estrategia seleccionada ('eliminar', 'media', 'mediana', 'constante').
+    """Aplica la estrategia seleccionada para tratar los valores inexistentes.
 
-    No modifica los DataFrames recibidos: trabaja sobre copias. La media y la mediana se
-    calculan únicamente con el conjunto de entrenamiento y se usan para rellenar ambos.
+    No modifica los DataFrames recibidos: trabaja sobre copias. La media y la
+    mediana se calculan únicamente con el conjunto de entrenamiento y se usan para
+    rellenar ambos conjuntos.
 
-    Devuelve (train_limpio, test_limpio, resumen). El resumen contiene:
-    filas_eliminadas_train/test y valores_rellenados_train/test.
-    Lanza ConjuntoVacioError (subclase de ValueError) si eliminar filas dejaría vacío
-    algún conjunto, y ValueError para cualquier otro parámetro no válido.
+    Parámetros:
+        df_train (pd.DataFrame): Conjunto de entrenamiento.
+        df_test (pd.DataFrame): Conjunto de test.
+        columnas (list): Columnas a tratar.
+        estrategia (str): 'eliminar', 'media', 'mediana' o 'constante'.
+        valor_constante (Any): Valor de relleno (número o texto con coma o punto
+            decimal). Solo se usa con la estrategia 'constante'.
+
+    Devuelve:
+        Tuple[pd.DataFrame, pd.DataFrame, Dict[str, Any]]: (train_limpio,
+            test_limpio, resumen). El resumen contiene "filas_eliminadas_train",
+            "filas_eliminadas_test", "valores_rellenados_train" y
+            "valores_rellenados_test".
+
+    Lanza:
+        ConjuntoVacioError: (subclase de ValueError) Si eliminar filas dejaría
+            vacío el conjunto de entrenamiento o el de test.
+        ValueError: Si la estrategia no se reconoce, si el valor constante no es
+            un número válido, si una columna no es numérica al calcular media o
+            mediana, o si una columna no tiene valores en entrenamiento.
     """
     train_clean = df_train.copy()
     test_clean = df_test.copy()
@@ -134,12 +183,21 @@ def validar_seleccion_columnas(
     df: pd.DataFrame, 
     features: List[str], 
     target: str) -> Tuple[bool, str]:
-    """
-    Valida la selección de columnas de entrada (features) y salida (target).
-    
-    Retorna:
-        (True, mensaje_éxito) si la selección cumple todos los requisitos.
-        (False, mensaje_error) si falla alguna validación.
+    """Valida la selección de columnas de entrada (features) y de salida (target).
+
+    Parámetros:
+        df (pd.DataFrame): Dataset con las columnas disponibles.
+        features (List[str]): Nombres de las columnas de entrada.
+        target (str): Nombre de la columna de salida.
+
+    Devuelve:
+        Tuple[bool, str]: (True, mensaje de confirmación) si la selección es
+            válida; (False, mensaje de error) si falta alguna selección, el target
+            también está en las entradas, alguna columna no existe en el dataset o
+            alguna no es numérica (los booleanos no son válidos).
+
+    Lanza:
+        No lanza errores propios: los problemas se devuelven en el mensaje.
     """
     features = list(features or [])
     target = target or ""
@@ -186,8 +244,16 @@ def validar_seleccion_columnas(
 def parsear_parametros_separacion(texto_porcentaje: str, texto_semilla: str) -> Tuple[float, int]:
     """Convierte los textos de la interfaz en (porcentaje_test, semilla).
 
-    Lanza ValueError con un mensaje explicativo si el porcentaje no es un número
-    entre 1 y 99, o si la semilla no es un número entero.
+    Parámetros:
+        texto_porcentaje (str): Porcentaje de test (admite coma decimal).
+        texto_semilla (str): Semilla aleatoria.
+
+    Devuelve:
+        Tuple[float, int]: Porcentaje de test y semilla.
+
+    Lanza:
+        ValueError: Si el porcentaje no es un número entre 1 y 99, si la semilla
+            no es un número entero o si es negativa.
     """
     msg_pct = "El porcentaje de test debe ser un número entre 1 y 99."
     try:
@@ -212,15 +278,25 @@ def separar_train_test(
     porcentaje_test: float = PORCENTAJE_TEST_POR_DEFECTO,
     semilla: int = SEMILLA_POR_DEFECTO,
 ) -> Tuple[pd.DataFrame, pd.DataFrame]:
-    """Separa df en (entrenamiento, test) de forma aleatoria y reproducible.
+    """Separa el dataset en (entrenamiento, test) de forma aleatoria y reproducible.
 
-    - porcentaje_test: entre 1 y 99; el de entrenamiento es el complementario.
-    - semilla: entero >= 0. Mismo dataset + mismo porcentaje + misma semilla
-      producen siempre los mismos conjuntos.
-    Los conjuntos conservan el índice original (y el orden original de las filas),
-    no comparten ninguna fila y juntos contienen todo el dataset.
-    Lanza ValueError si los parámetros no son válidos, si hay menos de
-    MIN_FILAS_SEPARACION filas o si algún conjunto quedaría vacío.
+    Mismo dataset, mismo porcentaje y misma semilla producen siempre los mismos
+    conjuntos. Los conjuntos conservan el índice y el orden originales de las
+    filas, no comparten ninguna fila y juntos contienen todo el dataset.
+
+    Parámetros:
+        df (pd.DataFrame): Dataset a separar.
+        porcentaje_test (float): Porcentaje de filas para test, entre 1 y 99. El
+            de entrenamiento es el complementario. Por defecto 20.
+        semilla (int): Semilla aleatoria, entero mayor o igual que 0. Por defecto 42.
+
+    Devuelve:
+        Tuple[pd.DataFrame, pd.DataFrame]: (entrenamiento, test).
+
+    Lanza:
+        ValueError: Si el porcentaje o la semilla no son válidos, si el dataset
+            tiene menos de MIN_FILAS_SEPARACION filas o si algún conjunto
+            quedaría vacío.
     """
     n = 0 if df is None else len(df)
     if n < MIN_FILAS_SEPARACION:

@@ -26,9 +26,26 @@ def entrenar_modelo_regresion(
     X_test: pd.DataFrame,
     y_test: pd.Series
 ) -> Dict[str, Any]:
-    """
-    Entrena el modelo de regresión lineal únicamente con el conjunto de entrenamiento.
-    Calcula métricas R² y ECM (MSE) para train y test, y devuelve la fórmula formateada.
+    """Entrena un modelo de regresión lineal usando solo el conjunto de entrenamiento.
+
+    Calcula las métricas R² y ECM (MSE) para entrenamiento y test, y genera la
+    fórmula del modelo en texto.
+
+    Parámetros:
+        X_train (pd.DataFrame): Columnas de entrada del conjunto de entrenamiento.
+        y_train (pd.Series): Columna de salida del conjunto de entrenamiento.
+        X_test (pd.DataFrame): Columnas de entrada del conjunto de test.
+        y_test (pd.Series): Columna de salida del conjunto de test.
+
+    Devuelve:
+        Dict[str, Any]: Diccionario con las claves "modelo" (LinearRegression
+            entrenado), "y_pred_train", "y_pred_test", "formula", "descripcion"
+            (vacía), "features", "target" y "metricas" (con "r2_train",
+            "r2_test", "ecm_train" y "ecm_test").
+
+    Lanza:
+        ValueError: Si el conjunto de entrenamiento está vacío o si quedan valores
+            inexistentes en el conjunto de entrenamiento o en el de test.
     """
     if X_train.empty or y_train.empty:
         raise ValueError("El conjunto de entrenamiento está vacío.")
@@ -78,7 +95,24 @@ def generar_formula_texto(
     termino_independiente: float,
     decimales: int = 4
 ) -> str:
-    """Genera el texto de la fórmula redondeado sin expresiones tipo + -."""
+    """Genera el texto de la fórmula del modelo con coeficientes redondeados.
+
+    Los signos se escriben como "+" o "-" delante de cada término, sin expresiones
+    del tipo "+ -".
+
+    Parámetros:
+        nombre_salida (str): Nombre de la columna de salida.
+        nombres_entrada (list): Nombres de las columnas de entrada.
+        coeficientes (np.ndarray): Coeficientes, en el mismo orden que las entradas.
+        termino_independiente (float): Término independiente (intercepto).
+        decimales (int): Número de decimales al redondear. Por defecto 4.
+
+    Devuelve:
+        str: Fórmula, por ejemplo "y = 2.0 * x1 - 1.5 * x2 + 0.3".
+
+    Lanza:
+        No lanza errores propios.
+    """
     partes = [f"{nombre_salida} ="]
 
     for i, (col, coef) in enumerate(zip(nombres_entrada, coeficientes)):
@@ -101,13 +135,38 @@ def generar_formula_texto(
 
 
 def actualizar_descripcion_modelo(estructura_modelo: Dict[str, Any], descripcion: str) -> None:
-    """Actualiza la descripción en la estructura del modelo."""
+    """Actualiza la descripción en la estructura del modelo (modifica el diccionario recibido).
+
+    Parámetros:
+        estructura_modelo (Dict[str, Any]): Estructura del modelo. Si no es un
+            diccionario, no se modifica.
+        descripcion (str): Nueva descripción del modelo.
+
+    Devuelve:
+        None.
+
+    Lanza:
+        No lanza errores propios.
+    """
     if isinstance(estructura_modelo, dict):
         estructura_modelo["descripcion"] = descripcion
 
 
 def normalizar_ruta_guardado(ruta: str | Path) -> Path:
-    """Asegura que la ruta tenga extensión .json."""
+    """Asegura que la ruta de guardado tenga extensión .json.
+
+    Si la ruta no tiene extensión se añade ".json"; si tiene otra distinta, se
+    añade ".json" a continuación de ella.
+
+    Parámetros:
+        ruta (str | Path): Ruta del archivo de destino.
+
+    Devuelve:
+        Path: Ruta con extensión .json.
+
+    Lanza:
+        No lanza errores propios.
+    """
     p = Path(ruta)
     if p.suffix.lower() != ".json":
         p = p.with_suffix(p.suffix + ".json") if p.suffix else p.with_suffix(".json")
@@ -115,7 +174,23 @@ def normalizar_ruta_guardado(ruta: str | Path) -> Path:
 
 
 def guardar_modelo(estructura_modelo: Dict[str, Any], ruta: str | Path) -> str:
-    """Guarda los parámetros, fórmula, métricas y descripción del modelo en JSON."""
+    """Guarda en un archivo JSON los parámetros, la fórmula, las métricas y la descripción del modelo.
+
+    Crea las carpetas intermedias si no existen y añade la extensión .json si falta.
+
+    Parámetros:
+        estructura_modelo (Dict[str, Any]): Estructura del modelo entrenado, tal
+            como la devuelve `entrenar_modelo_regresion` (debe incluir "modelo").
+        ruta (str | Path): Ruta del archivo de destino.
+
+    Devuelve:
+        str: Ruta final del archivo guardado.
+
+    Lanza:
+        KeyError: Si la estructura no contiene la clave "modelo".
+        OSError: Si no se puede crear la carpeta o escribir el archivo
+            (por ejemplo PermissionError).
+    """
     ruta_final = normalizar_ruta_guardado(ruta)
     modelo = estructura_modelo["modelo"]
 
@@ -142,19 +217,25 @@ def _es_numero(valor: Any) -> bool:
 
 
 def cargar_modelo(ruta: str | Path) -> Dict[str, Any]:
-    """
-    Carga un modelo guardado previamente con `guardar_modelo` y devuelve la misma
-    estructura que produce `entrenar_modelo_regresion` (sin las predicciones, que
-    no se almacenan): modelo listo para predecir, fórmula, descripción, columnas
-    de entrada, columna de salida y métricas.
+    """Carga un modelo guardado previamente con `guardar_modelo`.
 
-    Es independiente de la interfaz gráfica. Funciona con rutas en cualquier
-    carpeta (incluidas las que tengan espacios, tildes o la letra ñ).
+    Devuelve la misma estructura que `entrenar_modelo_regresion` (sin las
+    predicciones, que no se almacenan). Es independiente de la interfaz gráfica y
+    admite rutas con espacios, tildes o la letra ñ.
 
-    Errores:
-      - FileNotFoundError / PermissionError / IsADirectoryError: problemas de acceso al archivo.
-      - ModeloInvalidoError (subclase de ValueError): archivo dañado, con formato
-        distinto al esperado o al que le falta información del modelo.
+    Parámetros:
+        ruta (str | Path): Ruta del archivo .json del modelo.
+
+    Devuelve:
+        Dict[str, Any]: Diccionario con "modelo" (LinearRegression listo para
+            predecir), "formula", "descripcion", "features", "target", "metricas",
+            "coeficientes" e "intercepto".
+
+    Lanza:
+        FileNotFoundError, PermissionError, IsADirectoryError: Si hay problemas de
+            acceso al archivo.
+        ModeloInvalidoError: (subclase de ValueError) Si el archivo está dañado,
+            tiene un formato distinto al esperado o le falta información del modelo.
     """
     ruta_archivo = Path(ruta)
 
@@ -249,9 +330,22 @@ def predecir_salida(
     valores_crudos: dict[str, str],
     decimales: int = 4
 ) -> float:
-    """
-    Valida los valores de entrada (admite punto o coma decimal), realiza la predicción
-    con el modelo y devuelve el resultado redondeado al mismo número de decimales que la fórmula.
+    """Calcula la predicción del modelo a partir de los valores de entrada introducidos.
+
+    Admite punto o coma como separador decimal.
+
+    Parámetros:
+        modelo (LinearRegression): Modelo con el que predecir.
+        nombres_entrada (list): Nombres de las variables de entrada, en orden.
+        valores_crudos (dict[str, str]): Valor introducido para cada variable.
+        decimales (int): Decimales del resultado. Por defecto 4.
+
+    Devuelve:
+        float: Predicción redondeada a `decimales` decimales.
+
+    Lanza:
+        ValueError: Si no hay modelo, si faltan valores para alguna variable o si
+            algún valor no es numérico.
     """
     if modelo is None:
         raise ValueError("No hay ningún modelo disponible para realizar la predicción.")
