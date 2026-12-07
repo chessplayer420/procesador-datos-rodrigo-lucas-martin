@@ -19,6 +19,13 @@
 5. Fusiona tu rama en `dev` (`git checkout dev`, `git merge feature/XX-tu-tarea`) y súbelo con `git push`.
 6. **NO ELIMINAR LA RAMA**: Una vez fusionada, la rama original (`feature`, `fix` o `docs`) debe conservarse en el repositorio para mantener el historial.
 
+## Estilo de Código
+- Sigue las convenciones estándar de **PEP 8** (indentación de 4 espacios, nombres de variables y funciones en `snake_case`, clases en `PascalCase` y constantes en `MAYUSCULAS_CON_GUIONES`).
+- Mantén separada la **lógica** (`src/importacion.py`, `src/preprocesado.py`, `src/modelo.py`) de la **interfaz gráfica** (`src/gui_carga.py`), evitando dependencias de PySide6 dentro de los módulos de lógica.
+- Usa anotaciones de tipo (*type hints*) en las firmas de las funciones.
+- Todas las **funciones públicas de los módulos de lógica** deben incluir cadenas de documentación (*docstrings*) que indiquen qué hacen, sus parámetros, qué devuelven y qué excepciones pueden lanzar.
+
+
 ## Estilo de mensajes de Commit
 Usa mensajes descriptivos y un prefijo que indique el tipo de trabajo: `feat:`, `fix:`, `docs:`.
 
@@ -49,7 +56,7 @@ uv run pytest
 
 ## Procedimiento de release
 
-Pasos para publicar una versión en GitHub. Se redactó con la release `v0.1.0`; para las siguientes, sustituye `0.1.0` por el número de versión nuevo.
+Pasos para publicar una versión en GitHub. Se redactó con la release `v0.1.0`.
 
 **Versionado (SemVer `MAJOR.MINOR.PATCH`):** mientras la aplicación esté en desarrollo usamos `0.x`. Sube `MINOR` (0.1.0 → 0.2.0) al añadir funcionalidades y `PATCH` (0.1.0 → 0.1.1) al corregir errores. `1.0.0` significa que la aplicación está completa.
 

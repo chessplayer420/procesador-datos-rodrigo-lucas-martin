@@ -5,8 +5,23 @@ import sqlite3
 from pathlib import Path
 
 def importar_datos(ruta_archivo: str) -> pd.DataFrame:
-    """
-    Importa datos desde un archivo CSV, Excel o base de datos SQLite.
+    """Importa datos desde un archivo CSV, Excel o base de datos SQLite.
+
+    Parámetros:
+        ruta_archivo (str): Ruta del archivo a importar. Extensiones admitidas:
+            .csv, .xlsx, .xls, .sqlite y .db. Las bases de datos SQLite deben
+            contener exactamente una tabla.
+
+    Devuelve:
+        pd.DataFrame: Los datos leídos del archivo.
+
+    Lanza:
+        FileNotFoundError: Si el archivo no existe.
+        ValueError: Si la extensión no está soportada, si el archivo está vacío o
+            no contiene datos, o si la base de datos SQLite no tiene ninguna tabla
+            o tiene más de una.
+        Exception: Si el archivo está dañado o su contenido no corresponde a su
+            extensión.
     """
     ruta = Path(ruta_archivo)
 
